@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
-hash_files.py - Calculate cryptographic hashes for every file in a folder.
+filewatch.py - Calculate cryptographic hashes for every file in a folder.
 
 Only use this on folders you own or have written permission to monitor.
 
 Usage examples:
-    python3 hash_files.py                          # SHA-256 of every file in test_folder
-    python3 hash_files.py my_folder                # a different folder
-    python3 hash_files.py --algo sha1              # use SHA-1 instead
-    python3 hash_files.py --save baseline.json     # save hashes for later comparison
-    python3 hash_files.py --compare baseline.json  # show which files changed
-    python3 hash_files.py --demo                   # show the avalanche effect
+    python3 filewatch.py                          # SHA-256 of every file in test_folder
+    python3 filewatch.py my_folder                # a different folder
+    python3 filewatch.py --algo sha1              # use SHA-1 instead
+    python3 filewatch.py --save baseline.json     # save hashes for later comparison
+    python3 filewatch.py --compare baseline.json  # show which files changed
+    python3 filewatch.py --demo                   # show the avalanche effect
 """
 
 import argparse

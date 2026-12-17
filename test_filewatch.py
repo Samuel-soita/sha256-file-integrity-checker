@@ -1,4 +1,4 @@
-"""Automated tests for hash_files.py. Run with:  python3 -m unittest -v"""
+"""Automated tests for filewatch.py. Run with:  python3 -m unittest -v"""
 
 import contextlib
 import hashlib
@@ -10,9 +10,9 @@ import sys
 import tempfile
 import unittest
 
-import hash_files
+import filewatch
 
-SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hash_files.py")
+SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "filewatch.py")
 
 # Official reference values (NIST / well-known test vectors)
 EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -35,30 +35,30 @@ class HashFileTests(unittest.TestCase):
         return path
 
     def test_known_vectors(self):
-        self.assertEqual(hash_files.hash_file(self.write("e", b"")), EMPTY_SHA256)
+        self.assertEqual(filewatch.hash_file(self.write("e", b"")), EMPTY_SHA256)
         abc = self.write("abc", b"abc")
-        self.assertEqual(hash_files.hash_file(abc), ABC_SHA256)
-        self.assertEqual(hash_files.hash_file(abc, "sha1"), ABC_SHA1)
+        self.assertEqual(filewatch.hash_file(abc), ABC_SHA256)
+        self.assertEqual(filewatch.hash_file(abc, "sha1"), ABC_SHA1)
 
     def test_same_file_same_hash(self):
         path = self.write("a.txt", b"hello world")
-        self.assertEqual(hash_files.hash_file(path), hash_files.hash_file(path))
+        self.assertEqual(filewatch.hash_file(path), filewatch.hash_file(path))
 
     def test_one_character_change(self):
         path = self.write("a.txt", b"hello world")
-        before = hash_files.hash_file(path)
+        before = filewatch.hash_file(path)
         self.write("a.txt", b"hello worle")
-        self.assertNotEqual(before, hash_files.hash_file(path))
+        self.assertNotEqual(before, filewatch.hash_file(path))
 
     def test_large_file_chunked(self):
         # bigger than one chunk and not a multiple of 4096
-        data = os.urandom(hash_files.CHUNK_SIZE * 50 + 123)
+        data = os.urandom(filewatch.CHUNK_SIZE * 50 + 123)
         path = self.write("big.bin", data)
-        self.assertEqual(hash_files.hash_file(path), hashlib.sha256(data).hexdigest())
+        self.assertEqual(filewatch.hash_file(path), hashlib.sha256(data).hexdigest())
 
     def test_missing_file_returns_none(self):
         with contextlib.redirect_stderr(io.StringIO()) as err:
-            self.assertIsNone(hash_files.hash_file(os.path.join(self.dir, "nope.txt")))
+            self.assertIsNone(filewatch.hash_file(os.path.join(self.dir, "nope.txt")))
         self.assertIn("File not found", err.getvalue())
 
     @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root can read anything")
@@ -68,7 +68,7 @@ class HashFileTests(unittest.TestCase):
         os.chmod(path, 0)
         try:
             with contextlib.redirect_stderr(io.StringIO()) as err:
-                self.assertIsNone(hash_files.hash_file(path))
+                self.assertIsNone(filewatch.hash_file(path))
             self.assertIn("Permission denied", err.getvalue())
         finally:
             os.chmod(path, 0o600)
@@ -76,11 +76,11 @@ class HashFileTests(unittest.TestCase):
     def test_folder_skips_subdirectories(self):
         self.write("a.txt", b"a")
         os.mkdir(os.path.join(self.dir, "sub"))
-        self.assertEqual(list(hash_files.hash_folder(self.dir)), ["a.txt"])
+        self.assertEqual(list(filewatch.hash_folder(self.dir)), ["a.txt"])
 
     def test_missing_folder_returns_empty(self):
         with contextlib.redirect_stderr(io.StringIO()) as err:
-            self.assertEqual(hash_files.hash_folder(os.path.join(self.dir, "nope")), {})
+            self.assertEqual(filewatch.hash_folder(os.path.join(self.dir, "nope")), {})
         self.assertIn("Folder not found", err.getvalue())
 
 

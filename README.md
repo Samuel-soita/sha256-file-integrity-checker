@@ -1,4 +1,6 @@
-# Task 1: Hashing Files in Python
+# FileWatch: File Integrity Monitor
+
+**Week 1: Hashing Files in Python** (SkillMe Cybersecurity Internship)
 
 A small Python script that calculates **SHA-256** (or SHA-1) hashes for every file in a folder. It shows how changing even one character produces a completely different hash. Hashing is the foundation of **file integrity checking**.
 
@@ -29,7 +31,7 @@ Because of this, if a file's hash changes, the file has changed. That is how int
 
 ![Avalanche demo](screenshots/2-avalanche-demo.png)
 
-**Integrity check: unchanged files pass, and a one-character edit is caught:**
+**Hashes before and after a one-character change (the edit is caught):**
 
 ![Detect change](screenshots/3-detect-change.png)
 
@@ -45,8 +47,8 @@ Because of this, if a file's hash changes, the file has changed. That is how int
 
 ```
 sha256-file-integrity-checker/
-├── hash_files.py        # the script
-├── test_hash_files.py   # 12 automated tests
+├── filewatch.py         # the script
+├── test_filewatch.py    # 12 automated tests
 ├── test_folder/         # 6 small test files (my own)
 ├── screenshots/         # demo screenshots
 └── README.md
@@ -57,12 +59,12 @@ sha256-file-integrity-checker/
 Requires Python 3.8+. It uses only the standard library, so there is nothing to install.
 
 ```bash
-python3 hash_files.py                          # SHA-256 of every file in test_folder
-python3 hash_files.py some_folder              # hash a different folder
-python3 hash_files.py --algo sha1              # use SHA-1 instead of SHA-256
-python3 hash_files.py --save baseline.json     # save hashes as a baseline
-python3 hash_files.py --compare baseline.json  # detect changed / new / removed files
-python3 hash_files.py --demo                   # show the avalanche effect
+python3 filewatch.py                           # SHA-256 of every file in test_folder
+python3 filewatch.py some_folder               # hash a different folder
+python3 filewatch.py --algo sha1               # use SHA-1 instead of SHA-256
+python3 filewatch.py --save baseline.json      # save hashes as a baseline
+python3 filewatch.py --compare baseline.json   # detect changed / new / removed files
+python3 filewatch.py --demo                    # show the avalanche effect
 ```
 
 ## How it works
@@ -83,9 +85,9 @@ python3 hash_files.py --demo                   # show the avalanche effect
 ## Demo: one character changes everything
 
 ```
-$ python3 hash_files.py --save baseline.json
+$ python3 filewatch.py --save baseline.json
 $ sed -i 's/fox/box/' test_folder/file3.txt        # change ONE character
-$ python3 hash_files.py --compare baseline.json
+$ python3 filewatch.py --compare baseline.json
 [OK]        file1.txt
 [OK]        file2.txt
 [MODIFIED]  file3.txt
