@@ -1,0 +1,1 @@
+Hashing detects even a one-character change.
